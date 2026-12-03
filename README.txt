@@ -1,1 +1,1 @@
-Completed 3m and 6m Ground Truth generation and comparative validation. Shared with Sai for review. Temporal split strategy reviewed; awaiting historical data coverage and website engagement confirmation.
+Hi team, I’ll be joining the stand-up 10 minutes late today as I need to drop off my daughter. Apologies for the delay.
