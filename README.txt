@@ -1,1 +1,12 @@
-Website Engagement Behavioural Features: Can Nathan provide the relevant jobTypeDescription filtering values from the accountEngagementWeb table to identify Retirement Planning and Leaving Service Quote activities for ML churn prediction?
+
+
+Following up on our recent discussion, could you please confirm the sign-off on the updated ML behavioural feature list?
+
+Also, as discussed, could you please share the relevant "jobTypeDescription" filtering values from "accountEngagementWeb" for the following behavioural indicators?
+
+- Retirement Planning
+- Leaving Service Quote
+
+This will help us finalise the website engagement features for model training.
+
+I have also captured this clarification in the Clarifications Tracker for tracking purposes.
