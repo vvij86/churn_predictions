@@ -1,13 +1,6 @@
-from ml_mscs_mrt_consolidated_features import (
-    run_consolidated_feature_pipeline
-)
+import ml_mscs_mrt_config as config
 
-run_consolidated_feature_pipeline(
-    spark=spark,
-    as_of_date="2023-04-30",
-    persist_output=True,
-    target_table_name=(
-        "mer_wealth_dev.mer_wealth_mra_mlops."
-        "member_retention_features_validation_apr2023"
-    )
-)
+print("File location:", config.__file__)
+
+print("Historical source start:",
+      config.HISTORICAL_SOURCE_START_DATE)
