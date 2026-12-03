@@ -1,1 +1,1 @@
-
+Completed 3m and 6m Ground Truth generation and comparative validation. Shared with Sai for review. Temporal split strategy reviewed; awaiting historical data coverage and website engagement confirmation.
