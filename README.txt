@@ -1,47 +1,20 @@
-from pyspark.sql import functions as F
+Follow ".github/copilot-instructions.md".
 
-schema = "mer_wealth_dev.mer_wealth_mra_mlops"
+April 2023 feature snapshot regeneration using the extended May 2022 historical source start is successful.
 
-old = spark.table(
-    f"{schema}.member_retention_features"
-).filter("as_of_date = '2023-04-30'")
+Validation results:
 
-new = spark.table(
-    f"{schema}.member_retention_features_validation_apr2023"
-).filter("as_of_date = '2023-04-30'")
+- Old and new account population: 733,411.
+- All account keys matched.
+- Zero duplicates and detected future leakage violations.
+- 16 feature columns have changed.
 
-keys = ["account_id", "as_of_date"]
+Review whether the changes in contribution features, partial rollover percentages, total_investment_value_asof and current_account_fum_amount are expected.
 
-cols = [
-    c for c in old.columns
-    if c in new.columns and c not in keys
-]
+Verify that source coverage indicators and NULL handling remain correct, especially for sparse historical sources.
 
-joined = old.alias("o").join(
-    new.alias("n"), keys, "inner"
-)
+Confirm whether April 2023 to March 2025 (24 snapshots) is sufficient for selective regeneration, considering all feature dependencies and source-specific coverage changes.
 
-result = joined.agg(*[
-    F.sum(
-        F.when(
-            ~F.col(f"o.`{c}`").eqNullSafe(
-                F.col(f"n.`{c}`")
-            ), 1
-        ).otherwise(0)
-    ).alias(c)
-    for c in cols
-])
+Provide Databricks execution code to safely refresh the affected snapshots in the existing member_retention_features table, preserving all unaffected snapshots.
 
-changes = [
-    (c, int(v or 0))
-    for c, v in result.first().asDict().items()
-]
-
-display(
-    spark.createDataFrame(
-        changes, ["feature_name", "changed_records"]
-    ).filter("changed_records > 0")
-     .orderBy(F.desc("changed_records"))
-)
-
-print("Matched account records:", joined.count())
+Do not modify files or execute pipelines. Keep the response concise.
