@@ -1,30 +1,34 @@
-%sql
-WITH combined AS (
-    SELECT '3m' AS dataset,
-           account_id,
-           as_of_date,
-           target_churn
-    FROM mer_wealth_dev.mer_wealth_mra_mlops.member_retention_ground_truth_3month_prediction
+SCHEMA = "mer_wealth_dev.mer_wealth_mra_mlops"
 
-    UNION ALL
+for horizon, version in [(3, 32), (6, 33)]:
 
-    SELECT '6m' AS dataset,
-           account_id,
-           as_of_date,
-           target_churn
-    FROM mer_wealth_dev.mer_wealth_mra_mlops.member_retention_ground_truth_6month_prediction
-)
-SELECT
-    dataset,
-    COUNT(DISTINCT as_of_date) AS snapshots,
-    COUNT(*) AS total_records,
-    SUM(target_churn) AS churn_count,
-    COUNT_IF(target_churn = 0) AS non_churn_count,
-    ROUND(AVG(target_churn) * 100, 4) AS churn_rate,
-    COUNT(*) - COUNT(DISTINCT account_id, as_of_date)
-        AS duplicate_or_null_keys,
-    COUNT_IF(target_churn IS NULL) AS null_targets,
-    COUNT_IF(target_churn NOT IN (0, 1)) AS invalid_targets
-FROM combined
-GROUP BY dataset
-ORDER BY dataset;
+    table = (
+        f"{SCHEMA}.member_retention_ground_truth_"
+        f"{horizon}month_prediction"
+    )
+
+    result = spark.sql(f"""
+        WITH old_data AS (
+            SELECT account_id, as_of_date, target_churn
+            FROM {table} VERSION AS OF {version}
+        ),
+        new_data AS (
+            SELECT account_id, as_of_date, target_churn
+            FROM {table}
+        )
+        SELECT
+            '{horizon}m' AS dataset,
+            COUNT_IF(o.account_id IS NULL) AS added_records,
+            COUNT_IF(n.account_id IS NULL) AS missing_records,
+            COUNT_IF(
+                o.account_id IS NOT NULL
+                AND n.account_id IS NOT NULL
+                AND NOT (o.target_churn <=> n.target_churn)
+            ) AS changed_churn_labels
+        FROM old_data o
+        FULL OUTER JOIN new_data n
+            ON o.account_id = n.account_id
+            AND o.as_of_date = n.as_of_date
+    """)
+
+    display(result)
