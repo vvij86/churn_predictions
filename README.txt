@@ -1,25 +1,14 @@
-WITH latest_investments AS (
-    SELECT
-        accountID,
-        investmentCode,
-        investmentDate,
-        units,
-        value,
-        ROW_NUMBER() OVER (
-            PARTITION BY accountID, investmentCode
-            ORDER BY investmentDate DESC
-        ) AS rn
-    FROM edge.accountInvestments
-    WHERE accountID = 22649539
-      AND investmentDate <= '2025-05-31'
-)
-SELECT
-    accountID,
-    investmentCode,
-    investmentDate,
-    units,
-    value,
-    SUM(CAST(value AS DECIMAL(18,2))) OVER ()
-        AS total_investment_value
-FROM latest_investments
-WHERE rn = 1;
+Hi Sai,
+
+I checked the "edgeSource.accountAssetSwitches" view, which captures investment switch-related information such as investment code, switch date, switch units and switch value.
+
+However, the three impacted features relate to leaving service quote requests, where a member seeks an estimate of their benefits when leaving their employment. This could be an early indicator of potential churn.
+
+Based on the available fields, the asset switches view does not appear to capture these interactions.
+
+If these three features are not considered critical and no alternative non-PII source is available, we could consider excluding them from the current ML scope and proceed with the remaining nine behavioural features.
+
+Nathan, please share your thoughts on this approach.
+
+Thanks,
+Vijay
