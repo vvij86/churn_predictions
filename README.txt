@@ -1,4 +1,9 @@
-%sql
-DESCRIBE HISTORY
-mer_wealth_dev.mer_wealth_mra_mlops.member_retention_features_validation_20250531_fum_fix
-LIMIT 5;
+run_consolidated_feature_pipeline(
+    spark=spark,
+    as_of_date="2025-05-31",
+    persist_output=True,
+    target_table_name=(
+        "mer_wealth_dev.mer_wealth_mra_mlops."
+        "member_retention_features_validation_20250531_fum_fix"
+    )
+)
