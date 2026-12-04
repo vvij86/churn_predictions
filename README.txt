@@ -7,7 +7,7 @@ SCHEMA = "mer_wealth_dev.mer_wealth_mra_mlops"
 FEATURE_TABLE = f"{SCHEMA}.member_retention_features"
 
 TARGET_TABLE = (
-    f"{SCHEMA}.member_retention_ground_truth_6month_prediction"
+    f"{SCHEMA}.member_retention_ground_truth_3month_prediction"
 )
 
 snapshots = [
@@ -28,7 +28,7 @@ for i, as_of_date in enumerate(snapshots, 1):
         spark=spark,
         as_of_date=as_of_date,
         outcome_horizon_mode="calendar_months",
-        outcome_horizon_value=6,
+        outcome_horizon_value=3,
         persist_output=True,
         target_table_name=TARGET_TABLE,
         feature_table_name=FEATURE_TABLE
@@ -36,4 +36,4 @@ for i, as_of_date in enumerate(snapshots, 1):
 
     print(f"Completed: {as_of_date}")
 
-print("6-month Ground Truth refresh completed")
+print("3-month Ground Truth refresh completed")
