@@ -1,10 +1,22 @@
-Review ml_mscs_mrt_rollover_features.py and confirm whether partial_rollover_pct_12m and recent_partial_rollover_pct_90d are intentionally set to NULL when the account has insufficient historical observability.
+%sql
+SELECT
+    fund_id,
+    COUNT(*) AS total_accounts,
 
-Our May 2025 validation identified:
+    COUNT_IF(current_account_fum_amount IS NULL)
+        AS missing_fum_count,
 
-- 62,848 NULL percentage mismatches, all with tenure below 12 months.
-- 390 NULL percentage mismatches, all with tenure of 1 or 2 months.
+    COUNT_IF(current_account_fum_amount IS NOT NULL)
+        AS available_fum_count,
 
-Confirm the exact conditions and whether these results are expected.
+    ROUND(
+        100.0 *
+        COUNT_IF(current_account_fum_amount IS NULL)
+        / COUNT(*), 2
+    ) AS missing_fum_pct
 
-Do not modify any code.
+FROM mer_wealth_dev.mer_wealth_mra_mlops.member_retention_features_validation_20250531_fum_fix
+
+WHERE as_of_date = '2025-05-31'
+GROUP BY fund_id
+ORDER BY missing_fum_count DESC;
