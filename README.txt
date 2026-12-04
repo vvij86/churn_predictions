@@ -1,19 +1,13 @@
 SELECT
-    fundID,
-    COUNT(*) AS investment_records,
-    COUNT(DISTINCT accountID) AS distinct_accounts,
-    MIN(investmentDate) AS earliest_valuation,
-    MAX(investmentDate) AS latest_valuation,
-    COUNT(DISTINCT CASE
-        WHEN investmentDate >= '2025-05-01'
-         AND investmentDate <= '2025-05-31'
-        THEN accountID
-    END) AS accounts_with_may_valuation
-FROM edge.accountInvestments
-WHERE fundID IN (
-    2480, 5651, 5896, 5876,
-    690, 5890, 5891, 5888
+    ai.fundID AS valuation_fund_id,
+    COUNT(DISTINCT ai.accountID) AS account_count
+FROM edge.accountInvestments ai
+WHERE ai.investmentDate >= '2025-05-01'
+AND ai.investmentDate <= '2025-05-31'
+AND ai.accountID IN (
+    SELECT DISTINCT accountID
+    FROM edge.accountSummary
+    WHERE fundID = 2480
 )
-AND investmentDate <= '2025-05-31'
-GROUP BY fundID
-ORDER BY fundID;
+GROUP BY ai.fundID
+ORDER BY account_count DESC;
