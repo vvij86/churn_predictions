@@ -1,22 +1,19 @@
-%sql
 SELECT
-    fund_id,
-    COUNT(*) AS total_accounts,
-
-    COUNT_IF(current_account_fum_amount IS NULL)
-        AS missing_fum_count,
-
-    COUNT_IF(current_account_fum_amount IS NOT NULL)
-        AS available_fum_count,
-
-    ROUND(
-        100.0 *
-        COUNT_IF(current_account_fum_amount IS NULL)
-        / COUNT(*), 2
-    ) AS missing_fum_pct
-
-FROM mer_wealth_dev.mer_wealth_mra_mlops.member_retention_features_validation_20250531_fum_fix
-
-WHERE as_of_date = '2025-05-31'
-GROUP BY fund_id
-ORDER BY missing_fum_count DESC;
+    fundID,
+    COUNT(*) AS investment_records,
+    COUNT(DISTINCT accountID) AS distinct_accounts,
+    MIN(investmentDate) AS earliest_valuation,
+    MAX(investmentDate) AS latest_valuation,
+    COUNT(DISTINCT CASE
+        WHEN investmentDate >= '2025-05-01'
+         AND investmentDate <= '2025-05-31'
+        THEN accountID
+    END) AS accounts_with_may_valuation
+FROM edge.accountInvestments
+WHERE fundID IN (
+    2480, 5651, 5896, 5876,
+    690, 5890, 5891, 5888
+)
+AND investmentDate <= '2025-05-31'
+GROUP BY fundID
+ORDER BY fundID;
