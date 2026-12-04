@@ -1,13 +1,12 @@
 SELECT
+    a.fundID AS original_fund_id,
     ai.fundID AS valuation_fund_id,
     COUNT(DISTINCT ai.accountID) AS account_count
 FROM edge.accountInvestments ai
-WHERE ai.investmentDate >= '2025-05-01'
+INNER JOIN edge.accountSummary a
+    ON a.accountID = ai.accountID
+WHERE a.fundID IN (2480, 690, 5876, 5802, 5887, 5838, 5884)
+AND ai.investmentDate >= '2025-05-01'
 AND ai.investmentDate <= '2025-05-31'
-AND ai.accountID IN (
-    SELECT DISTINCT accountID
-    FROM edge.accountSummary
-    WHERE fundID = 2480
-)
-GROUP BY ai.fundID
-ORDER BY account_count DESC;
+GROUP BY a.fundID, ai.fundID
+ORDER BY a.fundID, account_count DESC;
