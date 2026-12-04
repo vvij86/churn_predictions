@@ -1,20 +1,27 @@
-%sql
-SELECT
-    COUNT(*) AS null_fum_records,
+Follow ".github/copilot-instructions.md".
 
-    COUNT_IF(total_investment_value_asof = 0)
-        AS investment_value_zero,
+The corrected May 2025 validation snapshot passed consolidated validation, and all six sample accounts match the business FUM calculation.
 
-    COUNT_IF(total_investment_value_asof > 0)
-        AS investment_value_positive,
+However, full snapshot validation identified the following:
 
-    COUNT_IF(total_investment_value_asof < 0)
-        AS investment_value_negative,
+- Total records: 863328
+- NULL current_account_fum_amount: 311933
+- All these 311933 records have total_investment_value_asof = 0.
+- Remaining FUM values match between both columns.
 
-    COUNT_IF(total_investment_value_asof IS NULL)
-        AS investment_value_null
+Investigate where unavailable investment valuations are being converted to zero, including the investment module and consolidated feature pipeline.
 
-FROM mer_wealth_dev.mer_wealth_mra_mlops.member_retention_features_validation_20250531_fum_fix
+Correct the NULL-handling inconsistency:
 
-WHERE as_of_date = '2025-05-31'
-AND current_account_fum_amount IS NULL;
+- Preserve NULL when monthly valuation is unavailable.
+- Preserve genuine zero balances.
+- Review investment_option_count_asof and direct_investment_flag for the same missing-data issue.
+- Do not blindly copy NULLs between columns. Verify the underlying valuation availability and fund mapping.
+- Preserve the corrected business-aligned monthly valuation logic.
+- Preserve existing rollover percentage formulas, account-level grain, historical eligibility and point-in-time constraints.
+- Do not use AccountSummary.reportingDate for historical filtering or source row ordering.
+- Do not modify unrelated features or churn classification logic.
+
+Make minimal necessary changes and update relevant tests.
+
+Provide the root cause and modified file list. Do not execute pipelines or overwrite persistent tables.
