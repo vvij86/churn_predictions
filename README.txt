@@ -1,30 +1,23 @@
 Follow ".github/copilot-instructions.md".
 
-Historical feature generation and ground truth regeneration are completed successfully.
+The six-month temporal split pipeline has successfully executed with dry_run=False and persist_output=True.
 
-Review the existing "ml_mscs_mrt_temporal_split.py", related configuration and temporal split validation SQL.
+Update only temporal_split_validation.sql to reference the following current tables:
 
-Current dataset:
+Ground truth:
+mer_wealth_dev.mer_wealth_mra_mlops.member_retention_ground_truth_6month_prediction
 
-- Source: mer_wealth_dev.mer_wealth_mra_mlops.member_retention_ground_truth_6month_prediction
-- 31 monthly snapshots from April 2023 to October 2025.
-- Total records: 25,017,421.
-- Churn records: 1,499,241.
-- Prediction horizon: 6 calendar months.
-- Feature lookback: 12 months.
-- Grain: one row per account_id and as_of_date.
-- 92 historical features.
+Temporal split assignment:
+mer_wealth_dev.mer_wealth_mra_mlops.member_retention_temporal_split_assignment_6month_prediction
 
-Confirm:
+Ensure the validation uses the existing six-calendar-month outcome horizon and purge_days=0.
 
-1. Existing training, validation and test date ranges.
-2. Whether the split prevents outcome-window leakage between training, validation and test datasets considering the six-month prediction horizon.
-3. Whether the existing implementation supports time-based cross-validation.
-4. Whether any configuration changes are required.
-5. Provide the exact Databricks notebook execution code and output table names.
+Preserve all existing validation logic, account-level grain, eligibility and point-in-time rules.
 
-Preserve existing feature values, churn labels, eligibility and point-in-time rules.
+Do not use AccountSummary.reportingDate for historical filtering or source row ordering. Preserve fundJoinDate eligibility rules.
 
-Do not use AccountSummary.reportingDate for historical filtering or source row ordering. Preserve fundJoinDate eligibility rules. FundJoinDate alone does not establish historical validity of mutable attributes.
+Do not modify Python files, split strategy, configuration, feature values or churn labels.
 
-Do not modify files, regenerate datasets or execute any code. Review only.
+Do not execute the SQL or regenerate datasets.
+
+Summarize the changes made.
