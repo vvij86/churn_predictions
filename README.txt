@@ -1,12 +1,18 @@
 SELECT
     fundID,
-    MIN(investmentDate) AS first_valuation_date,
-    MAX(investmentDate) AS last_valuation_date,
-    COUNT(DISTINCT accountID) AS total_accounts
+    EOMONTH(investmentDate) AS valuation_month,
+    COUNT(*) AS total_records,
+    COUNT(DISTINCT accountID) AS distinct_accounts
 FROM edge.accountInvestments
 WHERE fundID IN (
     2480, 690, 5876, 5802,
     5887, 5838, 5884
 )
-GROUP BY fundID
-ORDER BY last_valuation_date;
+AND investmentDate >= '2024-01-01'
+AND investmentDate < '2026-09-01'
+GROUP BY
+    fundID,
+    EOMONTH(investmentDate)
+ORDER BY
+    fundID,
+    valuation_month;
