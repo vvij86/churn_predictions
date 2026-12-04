@@ -1,12 +1,13 @@
-import inspect
+import importlib
+
 import ml_mscs_mrt_investment_features as inv
+import ml_mscs_mrt_consolidated_features as con
 
-print(inv.__file__)
+importlib.reload(inv)
+importlib.reload(con)
 
-source = inspect.getsource(inv)
+from ml_mscs_mrt_consolidated_features import (
+    run_consolidated_feature_pipeline
+)
 
-print("has_monthly_valuation_asof:",
-      "has_monthly_valuation_asof" in source)
-
-print("has_valuation_inputs:",
-      "has_valuation_inputs" in source)
+print("Modules reloaded successfully")
